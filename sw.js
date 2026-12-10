@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hydrate-pwa-v1';
+const CACHE_NAME = 'hydrate-pwa-v2';
 const ASSETS = [
   './',
   './index.html',

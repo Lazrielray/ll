@@ -797,14 +797,6 @@
         <div class="brand-title">HYDRATE</div>
         <div class="brand-date" id="headerDate">--</div>
       </div>
-      <div class="header-actions">
-        <div class="streak-pill" id="streakPill">0D STREAK</div>
-        <button class="icon-btn" id="fsBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
-          </svg>
-        </button>
-      </div>
     </header>
 
     <main class="main">
@@ -1341,8 +1333,6 @@
 
     function renderAll() {
       const dailyMap = getDailyTotalsMap();
-      const streak = calcStreak(dailyMap);
-      document.getElementById('streakPill').textContent = `${streak}D STREAK`;
       renderLogView();
       renderReviewView(dailyMap);
       renderSettingsView();
@@ -1496,15 +1486,6 @@
       logs = [];
       saveLogs();
       renderAll();
-    });
-
-    // Fullscreen Toggle
-    document.getElementById('fsBtn').addEventListener('click', () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen?.().catch(() => {});
-      } else {
-        document.exitFullscreen?.().catch(() => {});
-      }
     });
 
     // Register Service Worker
