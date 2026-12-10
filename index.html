@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>HYDRATE</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #111215;
+      --surface-2: #191B20;
+      --surface-3: #23262D;
+      --border: #272A30;
+      --text: #FFFFFF;
+      --text-secondary: #A1A1AA;
+      --text-muted: #52525B;
+      --bar-miss: #3F3F46;
+      --bar-hit: #FFFFFF;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      overscroll-behavior: none;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100dvh;
+      background: var(--bg);
+    }
+
+    /* Header */
+    .header {
+      padding: calc(var(--safe-top) + 14px) 20px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #18191D;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--text);
+    }
+
+    .brand-date {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    /* Scrollable Main */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 24px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .main::-webkit-scrollbar {
+      display: none;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Progress Ring */
+    .hero-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 18px 20px;
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 210px;
+      height: 210px;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: #1F2228;
+      stroke-width: 12;
+    }
+
+    .ring-fill {
+      fill: none;
+      stroke: #FFFFFF;
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .ring-pct {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 4px;
+    }
+
+    .ring-vol {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-unit {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-status {
+      margin-top: 16px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid #1E2026;
+    }
+
+    .mini-stat {
+      background: var(--surface-2);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .mini-stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .mini-stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Quick Add Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .quick-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      padding: 15px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .quick-btn:active {
+      transform: scale(0.97);
+      background: var(--surface-3);
+      border-color: #52525B;
+    }
+
+    .quick-amount {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .quick-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .custom-btn {
+      margin-top: 10px;
+      width: 100%;
+      background: #FFFFFF;
+      color: #000000;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .custom-btn:active {
+      opacity: 0.85;
+    }
+
+    /* Hevy-style Log Table */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .log-row {
+      display: grid;
+      grid-template-columns: 34px 1fr auto 32px;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid #22252B;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+
+    .log-index {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--surface-3);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .log-type {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .log-time {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-ml {
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .del-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .del-btn:active {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 0;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: #000000;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Chart Card */
+    .chart-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1E2026;
+    }
+
+    .readout-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .readout-val {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      height: 200px;
+    }
+
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+    }
+
+    /* Year Matrix */
+    .year-matrix {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .month-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .month-cell.selected {
+      border-color: #FFFFFF;
+    }
+
+    .month-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .month-pct {
+      font-size: 16px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .month-bar-bg {
+      width: 100%;
+      height: 4px;
+      background: #272A30;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .month-bar-fill {
+      height: 100%;
+      background: #FFFFFF;
+    }
+
+    /* Settings */
+    .goal-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 8px 0 14px;
+    }
+
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .step-btn:active {
+      background: var(--surface-3);
+    }
+
+    .goal-display {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #FFFFFF;
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 4px;
+    }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-btn {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .action-btn:active {
+      background: var(--surface-3);
+    }
+
+    .action-btn span.sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Bottom Navigation */
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #0A0B0D;
+      border-top: 1px solid #1E2026;
+      padding: 8px 12px calc(var(--safe-bottom) + 10px);
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 0;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #FFFFFF;
+    }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      background: #14161A;
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 20px 20px calc(var(--safe-bottom) + 22px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .num-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text);
+      font-size: 28px;
+      font-weight: 800;
+      padding: 14px 16px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+
+    .num-input:focus {
+      border-color: #FFFFFF;
+    }
+
+    .drink-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #FFFFFF;
+      color: #000000;
+      border-color: #FFFFFF;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(var(--safe-bottom) + 84px);
+      max-width: 528px;
+      margin: 0 auto;
+      background: #23262D;
+      border: 1px solid #3F3F46;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 60;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    .toast-undo {
+      background: #FFFFFF;
+      color: #000000;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-title">HYDRATE</div>
+        <div class="brand-date" id="headerDate">--</div>
+      </div>
+      <div class="header-actions">
+        <div class="streak-pill" id="streakPill">0D STREAK</div>
+        <button class="icon-btn" id="fsBtn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- LOG VIEW -->
+      <section class="view active" id="view-log">
+        <div class="card hero-card">
+          <div class="ring-wrap">
+            <svg class="ring-svg" viewBox="0 0 210 210">
+              <circle class="ring-track" cx="105" cy="105" r="90"></circle>
+              <circle class="ring-fill" id="ringFill" cx="105" cy="105" r="90" stroke-dasharray="565.49" stroke-dashoffset="565.49"></circle>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-pct" id="ringPct">0%</div>
+              <div class="ring-vol" id="ringVol">0</div>
+              <div class="ring-unit" id="ringGoal">/ 2,500 ml</div>
+            </div>
+          </div>
+          <div class="hero-status">
+            <div class="mini-stat">
+              <span class="mini-stat-label">REMAINING</span>
+              <span class="mini-stat-val" id="remainingVal">2,500 ml</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-label">ENTRIES TODAY</span>
+              <span class="mini-stat-val" id="entriesCount">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">
+            <span>QUICK ADD</span>
+            <span>WATER</span>
+          </div>
+          <div class="quick-grid">
+            <button class="quick-btn" data-add="200"><span class="quick-amount">+200</span><span class="quick-tag">ml</span></button>
+            <button class="quick-btn" data-add="350"><span class="quick-amount">+350</span><span class="quick-tag">ml</span></button>
+            <button class="quick-btn" data-add="500"><span class="quick-amount">+500</span><span class="quick-tag">ml</span></button>
+            <button class="quick-btn" data-add="750"><span class="quick-amount">+750</span><span class="quick-tag">ml</span></button>
+          </div>
+          <button class="custom-btn" id="openCustomBtn">+ Custom Volume / Beverage</button>
+        </div>
+
+        <div class="card">
+          <div class="section-label">
+            <span>TODAY'S LOG</span>
+            <span id="logTotalBadge">0 ml</span>
+          </div>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </section>
+
+      <!-- REVIEW VIEW -->
+      <section class="view" id="view-review">
+        <div class="segmented" id="rangeSwitch">
+          <button class="seg-btn active" data-range="1W">1 WEEK</button>
+          <button class="seg-btn" data-range="1M">1 MONTH</button>
+          <button class="seg-btn" data-range="1Y">1 YEAR</button>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">TOTAL VOLUME</span>
+            <span class="kpi-val" id="kpiTotal">0 L</span>
+            <span class="kpi-sub" id="kpiTotalSub">0 ml</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">DAILY AVERAGE</span>
+            <span class="kpi-val" id="kpiAvg">0 ml</span>
+            <span class="kpi-sub" id="kpiAvgSub">Target 2,500 ml</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">GOAL HIT RATE</span>
+            <span class="kpi-val" id="kpiHit">0%</span>
+            <span class="kpi-sub" id="kpiHitSub">0 / 7 days</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">PEAK RECORD</span>
+            <span class="kpi-val" id="kpiPeak">0 ml</span>
+            <span class="kpi-sub" id="kpiPeakSub">--</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-label">
+            <span id="chartTitle">LAST 7 DAYS</span>
+            <span>TAP BAR TO INSPECT</span>
+          </div>
+          <div class="chart-readout">
+            <span class="readout-date" id="readoutDate">--</span>
+            <span class="readout-val" id="readoutVal">0 ml</span>
+          </div>
+          <div class="chart-wrap" id="chartWrap"></div>
+          <div class="chart-legend">
+            <div class="legend-item"><span class="dot" style="background:#FFFFFF"></span>Goal Met</div>
+            <div class="legend-item"><span class="dot" style="background:#3F3F46"></span>Under Goal</div>
+            <div class="legend-item"><span class="dot" style="background:transparent;border-top:2px dashed #71717A;width:14px;height:0"></span>Target Line</div>
+          </div>
+        </div>
+
+        <div class="card" id="yearMatrixCard" style="display:none;">
+          <div class="section-label">
+            <span>12-MONTH CONSISTENCY</span>
+            <span>GOAL HIT %</span>
+          </div>
+          <div class="year-matrix" id="yearMatrix"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="card">
+          <div class="section-label">
+            <span>DAILY TARGET</span>
+            <span>1,000 – 5,000 ML</span>
+          </div>
+          <div class="goal-control">
+            <button class="step-btn" id="goalMinus">−</button>
+            <div class="goal-display" id="goalDisplay">2,500 ml</div>
+            <button class="step-btn" id="goalPlus">+</button>
+          </div>
+          <input type="range" id="goalRange" min="1000" max="5000" step="50" value="2500" />
+        </div>
+
+        <div class="card">
+          <div class="section-label">
+            <span>DATA MANAGEMENT</span>
+            <span>LOCAL STORAGE</span>
+          </div>
+          <div class="btn-stack">
+            <button class="action-btn" id="exportBtn">
+              <span>Export JSON Backup</span>
+              <span class="sub">Download</span>
+            </button>
+            <button class="action-btn" id="importBtn">
+              <span>Import JSON Backup</span>
+              <span class="sub">Restore</span>
+            </button>
+            <button class="action-btn" id="demoBtn">
+              <span>Load 1-Year Sample Data</span>
+              <span class="sub">Test Charts</span>
+            </button>
+            <button class="action-btn" id="clearBtn">
+              <span>Clear All History</span>
+              <span class="sub">Reset</span>
+            </button>
+          </div>
+          <input type="file" id="importFile" accept="application/json" style="display:none" />
+        </div>
+      </section>
+    </main>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="log">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+        </svg>
+        <span>LOG</span>
+      </button>
+      <button class="nav-btn" data-tab="review">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        <span>REVIEW</span>
+      </button>
+      <button class="nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span>SETTINGS</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Custom Add Modal -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="modal">
+      <div class="modal-title">
+        <span>ADD INTAKE</span>
+        <button class="del-btn" id="closeModalBtn" aria-label="Close">×</button>
+      </div>
+      <input type="number" class="num-input" id="customAmountInput" value="300" min="10" max="5000" step="10" inputmode="numeric" />
+      <div class="drink-chips" id="drinkChips">
+        <button class="chip active" data-drink="Water">Water</button>
+        <button class="chip" data-drink="Sparkling">Sparkling</button>
+        <button class="chip" data-drink="Black Coffee">Black Coffee</button>
+        <button class="chip" data-drink="Green Tea">Green Tea</button>
+        <button class="chip" data-drink="Electrolytes">Electrolytes</button>
+      </div>
+      <button class="custom-btn" id="confirmCustomBtn">LOG ENTRY</button>
+    </div>
+  </div>
+
+  <!-- Undo Toast -->
+  <div class="toast" id="toast">
+    <span id="toastText">Entry removed</span>
+    <button class="toast-undo" id="undoBtn">UNDO</button>
+  </div>
+
+  <script>
+    const STORAGE_LOGS = 'hydrate_logs_v1';
+    const STORAGE_GOAL = 'hydrate_goal_v1';
+    const RING_CIRC = 2 * Math.PI * 90;
+
+    let logs = loadLogs();
+    let goal = loadGoal();
+    let currentRange = '1W';
+    let selectedBarIdx = null;
+    let selectedDrink = 'Water';
+    let lastDeleted = null;
+    let toastTimer = null;
+
+    function loadLogs() {
+      try {
+        const raw = localStorage.getItem(STORAGE_LOGS);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLogs() {
+      localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
+    }
+
+    function loadGoal() {
+      const val = parseInt(localStorage.getItem(STORAGE_GOAL), 10);
+      return Number.isFinite(val) && val >= 1000 && val <= 5000 ? val : 2500;
+    }
+
+    function saveGoal() {
+      localStorage.setItem(STORAGE_GOAL, String(goal));
+    }
+
+    function getLocalDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+    }
+
+    function formatHeaderDate() {
+      return new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase();
+    }
+
+    function getDailyTotalsMap() {
+      const map = {};
+      for (const item of logs) {
+        map[item.date] = (map[item.date] || 0) + item.amount;
+      }
+      return map;
+    }
+
+    function calcStreak(dailyMap) {
+      let streak = 0;
+      const d = new Date();
+      const todayKey = getLocalDateKey(d);
+      if ((dailyMap[todayKey] || 0) >= goal) {
+        streak = 1;
+        d.setDate(d.getDate() - 1);
+      } else {
+        d.setDate(d.getDate() - 1);
+      }
+      while (true) {
+        const key = getLocalDateKey(d);
+        if ((dailyMap[key] || 0) >= goal) {
+          streak++;
+          d.setDate(d.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function addEntry(amount, drink = 'Water') {
+      const num = parseInt(amount, 10);
+      if (!Number.isFinite(num) || num <= 0) return;
+      const now = new Date();
+      logs.push({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        date: getLocalDateKey(now),
+        ts: now.getTime(),
+        amount: num,
+        drink
+      });
+      saveLogs();
+      renderAll();
+    }
+
+    function deleteEntry(id) {
+      const idx = logs.findIndex((item) => item.id === id);
+      if (idx === -1) return;
+      lastDeleted = logs[idx];
+      logs.splice(idx, 1);
+      saveLogs();
+      renderAll();
+      showToast(`Removed ${lastDeleted.amount} ml`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+        lastDeleted = null;
+      }, 4000);
+    }
+
+    function renderLogView() {
+      const todayKey = getLocalDateKey(new Date());
+      const todayEntries = logs.filter((x) => x.date === todayKey).sort((a, b) => b.ts - a.ts);
+      const total = todayEntries.reduce((sum, x) => sum + x.amount, 0);
+      const pct = Math.round((total / goal) * 100);
+      const clamped = Math.min(total / goal, 1);
+
+      document.getElementById('headerDate').textContent = formatHeaderDate();
+      document.getElementById('ringPct').textContent = `${pct}%`;
+      document.getElementById('ringVol').textContent = total.toLocaleString('en-US');
+      document.getElementById('ringGoal').textContent = `/ ${goal.toLocaleString('en-US')} ml`;
+      document.getElementById('ringFill').style.strokeDashoffset = String(RING_CIRC * (1 - clamped));
+
+      const rem = Math.max(goal - total, 0);
+      document.getElementById('remainingVal').textContent = rem === 0 ? 'GOAL MET' : `${rem.toLocaleString('en-US')} ml`;
+      document.getElementById('entriesCount').textContent = String(todayEntries.length);
+      document.getElementById('logTotalBadge').textContent = `${total.toLocaleString('en-US')} ml`;
+
+      const listEl = document.getElementById('logList');
+      if (todayEntries.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">No entries logged today. Tap a quick button above to start.</div>';
+        return;
+      }
+
+      listEl.innerHTML = todayEntries.map((item, i) => `
+        <div class="log-row">
+          <div class="log-index">${todayEntries.length - i}</div>
+          <div class="log-info">
+            <span class="log-type">${item.drink}</span>
+            <span class="log-time">${formatTime(item.ts)}</span>
+          </div>
+          <div class="log-ml">${item.amount.toLocaleString('en-US')} ml</div>
+          <button class="del-btn" data-del="${item.id}" aria-label="Delete">×</button>
+        </div>
+      `).join('');
+    }
+
+    function buildRangeData(range, dailyMap) {
+      const today = new Date();
+      const bars = [];
+      let totalVol = 0;
+      let hitDays = 0;
+      let totalDays = 0;
+      let peakVal = 0;
+      let peakLabel = '--';
+
+      if (range === '1W' || range === '1M') {
+        const count = range === '1W' ? 7 : 30;
+        totalDays = count;
+        for (let i = count - 1; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(today.getDate() - i);
+          const key = getLocalDateKey(d);
+          const val = dailyMap[key] || 0;
+          const hit = val >= goal;
+          totalVol += val;
+          if (hit) hitDays++;
+          if (val > peakVal) {
+            peakVal = val;
+            peakLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          }
+          bars.push({
+            label: range === '1W'
+              ? d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase()
+              : (i % 5 === 0 || i === 0 ? `${d.getMonth() + 1}/${d.getDate()}` : ''),
+            fullLabel: d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }),
+            val,
+            target: goal,
+            hit
+          });
+        }
+        return {
+          title: range === '1W' ? 'LAST 7 DAYS' : 'LAST 30 DAYS',
+          bars,
+          totalVol,
+          dailyAvg: Math.round(totalVol / count),
+          hitRate: Math.round((hitDays / totalDays) * 100),
+          hitSub: `${hitDays} / ${totalDays} days`,
+          peakVal,
+          peakLabel,
+          monthsMatrix: null
+        };
+      }
+
+      // 1Y (Last 12 months)
+      const monthsMatrix = [];
+      for (let mOffset = 11; mOffset >= 0; mOffset--) {
+        const ref = new Date(today.getFullYear(), today.getMonth() - mOffset, 1);
+        const y = ref.getFullYear();
+        const m = ref.getMonth();
+        const isCurrentMonth = y === today.getFullYear() && m === today.getMonth();
+        const daysInMonth = isCurrentMonth ? today.getDate() : new Date(y, m + 1, 0).getDate();
+
+        let mVol = 0;
+        let mHits = 0;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const d = new Date(y, m, day);
+          const key = getLocalDateKey(d);
+          const val = dailyMap[key] || 0;
+          mVol += val;
+          if (val >= goal) mHits++;
+          if (val > peakVal) {
+            peakVal = val;
+            peakLabel = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          }
+        }
+        totalVol += mVol;
+        hitDays += mHits;
+        totalDays += daysInMonth;
+
+        const mAvg = Math.round(mVol / Math.max(daysInMonth, 1));
+        const mName = ref.toLocaleDateString('en-US', { month: 'short' }).toUpperCase();
+        const mPct = Math.round((mHits / Math.max(daysInMonth, 1)) * 100);
+
+        bars.push({
+          label: mName.slice(0, 1),
+          fullLabel: `${ref.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} (Avg/day)`,
+          val: mAvg,
+          target: goal,
+          hit: mAvg >= goal
+        });
+
+        monthsMatrix.push({
+          name: mName,
+          pct: mPct,
+          totalL: (mVol / 1000).toFixed(1)
+        });
+      }
+
+      return {
+        title: 'LAST 12 MONTHS (DAILY AVG)',
+        bars,
+        totalVol,
+        dailyAvg: Math.round(totalVol / Math.max(totalDays, 1)),
+        hitRate: Math.round((hitDays / Math.max(totalDays, 1)) * 100),
+        hitSub: `${hitDays} / ${totalDays} days`,
+        peakVal,
+        peakLabel,
+        monthsMatrix
+      };
+    }
+
+    function renderReviewView(dailyMap) {
+      const data = buildRangeData(currentRange, dailyMap);
+
+      document.getElementById('chartTitle').textContent = data.title;
+      document.getElementById('kpiTotal').textContent = `${(data.totalVol / 1000).toFixed(1)} L`;
+      document.getElementById('kpiTotalSub').textContent = `${data.totalVol.toLocaleString('en-US')} ml`;
+      document.getElementById('kpiAvg').textContent = `${data.dailyAvg.toLocaleString('en-US')} ml`;
+      document.getElementById('kpiAvgSub').textContent = `Target ${goal.toLocaleString('en-US')} ml`;
+      document.getElementById('kpiHit').textContent = `${data.hitRate}%`;
+      document.getElementById('kpiHitSub').textContent = data.hitSub;
+      document.getElementById('kpiPeak').textContent = `${data.peakVal.toLocaleString('en-US')} ml`;
+      document.getElementById('kpiPeakSub').textContent = data.peakLabel;
+
+      if (selectedBarIdx === null || selectedBarIdx >= data.bars.length) {
+        selectedBarIdx = data.bars.length - 1;
+      }
+
+      const activeBar = data.bars[selectedBarIdx];
+      document.getElementById('readoutDate').textContent = activeBar.fullLabel;
+      document.getElementById('readoutVal').textContent = `${activeBar.val.toLocaleString('en-US')} ml`;
+
+      const maxVal = Math.max(goal * 1.15, ...data.bars.map((b) => b.val), 1000);
+      const W = 340;
+      const H = 190;
+      const padTop = 10;
+      const padBottom = 26;
+      const plotH = H - padTop - padBottom;
+      const n = data.bars.length;
+      const slotW = W / n;
+      const barW = Math.max(4, Math.min(26, slotW * 0.62));
+      const goalY = padTop + plotH * (1 - goal / maxVal);
+
+      const rects = data.bars.map((b, i) => {
+        const h = Math.max(2, (b.val / maxVal) * plotH);
+        const x = i * slotW + (slotW - barW) / 2;
+        const y = padTop + plotH - h;
+        const isSel = i === selectedBarIdx;
+        const fill = b.hit ? '#FFFFFF' : '#3F3F46';
+        const opacity = isSel ? '1' : '0.72';
+        const stroke = isSel ? 'stroke="#FFFFFF" stroke-width="1.5"' : '';
+        return `
+          <g data-bar-idx="${i}" style="cursor:pointer">
+            <rect x="${i * slotW}" y="0" width="${slotW}" height="${H}" fill="transparent"></rect>
+            <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}" fill-opacity="${opacity}" ${stroke}></rect>
+            ${b.label ? `<text x="${(i * slotW + slotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="${isSel ? '#FFFFFF' : '#71717A'}" font-size="9" font-weight="700">${b.label}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      document.getElementById('chartWrap').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="none">
+          <line x1="0" y1="${goalY.toFixed(1)}" x2="${W}" y2="${goalY.toFixed(1)}" stroke="#71717A" stroke-width="1.2" stroke-dasharray="4 4"></line>
+          ${rects}
+        </svg>
+      `;
+
+      const matrixCard = document.getElementById('yearMatrixCard');
+      if (data.monthsMatrix) {
+        matrixCard.style.display = 'block';
+        document.getElementById('yearMatrix').innerHTML = data.monthsMatrix.map((m, i) => `
+          <div class="month-cell ${i === selectedBarIdx ? 'selected' : ''}" data-month-idx="${i}">
+            <span class="month-name">${m.name}</span>
+            <span class="month-pct">${m.pct}%</span>
+            <div class="month-bar-bg"><div class="month-bar-fill" style="width:${m.pct}%"></div></div>
+          </div>
+        `).join('');
+      } else {
+        matrixCard.style.display = 'none';
+      }
+    }
+
+    function renderSettingsView() {
+      document.getElementById('goalDisplay').textContent = `${goal.toLocaleString('en-US')} ml`;
+      document.getElementById('goalRange').value = String(goal);
+    }
+
+    function renderAll() {
+      const dailyMap = getDailyTotalsMap();
+      const streak = calcStreak(dailyMap);
+      document.getElementById('streakPill').textContent = `${streak}D STREAK`;
+      renderLogView();
+      renderReviewView(dailyMap);
+      renderSettingsView();
+    }
+
+    // Event Bindings
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${tab}`));
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.quick-btn').forEach((btn) => {
+      btn.addEventListener('click', () => addEntry(btn.dataset.add, 'Water'));
+    });
+
+    document.getElementById('logList').addEventListener('click', (e) => {
+      const del = e.target.closest('[data-del]');
+      if (del) deleteEntry(del.dataset.del);
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+      if (!lastDeleted) return;
+      logs.push(lastDeleted);
+      lastDeleted = null;
+      saveLogs();
+      document.getElementById('toast').classList.remove('show');
+      renderAll();
+    });
+
+    // Custom Modal
+    const modal = document.getElementById('customModal');
+    document.getElementById('openCustomBtn').addEventListener('click', () => modal.classList.add('open'));
+    document.getElementById('closeModalBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.querySelectorAll('#drinkChips .chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        selectedDrink = chip.dataset.drink;
+        document.querySelectorAll('#drinkChips .chip').forEach((c) => c.classList.toggle('active', c === chip));
+      });
+    });
+
+    document.getElementById('confirmCustomBtn').addEventListener('click', () => {
+      const val = document.getElementById('customAmountInput').value;
+      addEntry(val, selectedDrink);
+      modal.classList.remove('open');
+    });
+
+    // Review Range & Chart Interaction
+    document.querySelectorAll('#rangeSwitch .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentRange = btn.dataset.range;
+        selectedBarIdx = null;
+        document.querySelectorAll('#rangeSwitch .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderAll();
+      });
+    });
+
+    document.getElementById('chartWrap').addEventListener('click', (e) => {
+      const bar = e.target.closest('[data-bar-idx]');
+      if (!bar) return;
+      selectedBarIdx = parseInt(bar.dataset.barIdx, 10);
+      renderReviewView(getDailyTotalsMap());
+    });
+
+    document.getElementById('yearMatrix').addEventListener('click', (e) => {
+      const cell = e.target.closest('[data-month-idx]');
+      if (!cell) return;
+      selectedBarIdx = parseInt(cell.dataset.monthIdx, 10);
+      renderReviewView(getDailyTotalsMap());
+    });
+
+    // Goal Controls
+    function updateGoal(val) {
+      goal = Math.max(1000, Math.min(5000, Math.round(val / 50) * 50));
+      saveGoal();
+      renderAll();
+    }
+    document.getElementById('goalMinus').addEventListener('click', () => updateGoal(goal - 50));
+    document.getElementById('goalPlus').addEventListener('click', () => updateGoal(goal + 50));
+    document.getElementById('goalRange').addEventListener('input', (e) => updateGoal(parseInt(e.target.value, 10)));
+
+    // Data Management
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const payload = JSON.stringify({ goal, logs }, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hydrate-backup-${getLocalDateKey(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importBtn').addEventListener('click', () => {
+      document.getElementById('importFile').click();
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.logs)) logs = parsed.logs;
+          if (Number.isFinite(parsed.goal)) goal = parsed.goal;
+          saveLogs();
+          saveGoal();
+          renderAll();
+          alert('Backup restored.');
+        } catch {
+          alert('Invalid backup file.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      if (!confirm('Generate 1 year of sample hydration logs?')) return;
+      const sample = [];
+      const drinks = ['Water', 'Water', 'Water', 'Sparkling', 'Black Coffee', 'Electrolytes'];
+      const today = new Date();
+      for (let i = 364; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dateKey = getLocalDateKey(d);
+        const sessions = 4 + Math.floor(Math.random() * 4);
+        for (let s = 0; s < sessions; s++) {
+          const t = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 8 + s * 2, Math.floor(Math.random() * 50));
+          sample.push({
+            id: `demo_${i}_${s}`,
+            date: dateKey,
+            ts: t.getTime(),
+            amount: [250, 350, 500, 600][Math.floor(Math.random() * 4)],
+            drink: drinks[Math.floor(Math.random() * drinks.length)]
+          });
+        }
+      }
+      logs = sample;
+      saveLogs();
+      renderAll();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (!confirm('Delete all hydration logs permanently?')) return;
+      logs = [];
+      saveLogs();
+      renderAll();
+    });
+
+    // Fullscreen Toggle
+    document.getElementById('fsBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
